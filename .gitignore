@@ -201,7 +201,13 @@ cython_debug/
 .cursorignore
 .cursorindexingignore
 
-# Marimo
-marimo/_static/
-marimo/_lsp/
-__marimo__/
+# Node.js
+node_modules/
+dist/
+*.log
+
+# macOS
+.DS_Store
+
+# Coverage
+coverage/
