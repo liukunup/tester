@@ -162,4 +162,80 @@ export class AdbStrategy implements DeviceStrategy {
   async setProp(deviceId: string, property: string, value: string): Promise<void> {
     await CommandRunner.runOrThrow(`adb -s ${deviceId} shell setprop ${property} "${value}"`);
   }
+
+
+  async connectDevice(host: string, port = 5555): Promise<void> {
+    await CommandRunner.runOrThrow(`adb connect ${host}:${port}`);
+  }
+
+  async disconnectHost(host?: string): Promise<void> {
+    const target = host ? ` ${host}` : '';
+    await CommandRunner.runOrThrow(`adb disconnect${target}`);
+  }
+
+  async forwardAdd(local: string, remote: string, noRebind = false): Promise<void> {
+    const flag = noRebind ? '--no-rebind' : '';
+    await CommandRunner.runOrThrow(`adb forward ${flag} ${local} ${remote}`);
+  }
+
+  async forwardList(): Promise<string[]> {
+    const output = await CommandRunner.runOrThrow('adb forward --list');
+    return output.split('\n').filter(line => line.trim());
+  }
+
+  async forwardRemove(local: string): Promise<void> {
+    await CommandRunner.runOrThrow(`adb forward --remove ${local}`);
+  }
+
+  async reverseAdd(remote: string, local: string, noRebind = false): Promise<void> {
+    const flag = noRebind ? '--no-rebind' : '';
+    await CommandRunner.runOrThrow(`adb reverse ${flag} ${remote} ${local}`);
+  }
+
+  async reverseList(): Promise<string[]> {
+    const output = await CommandRunner.runOrThrow('adb reverse --list');
+    return output.split('\n').filter(line => line.trim());
+  }
+
+  async reverseRemove(remote: string): Promise<void> {
+    await CommandRunner.runOrThrow(`adb reverse --remove ${remote}`);
+  }
+
+  async pairHost(host: string, port = 5555, pairingCode?: string): Promise<void> {
+    const codeArg = pairingCode ? ` ${pairingCode}` : '';
+    await CommandRunner.runOrThrow(`adb pair ${host}:${port}${codeArg}`);
+  }
+
+  async getSerialno(): Promise<string> {
+    return CommandRunner.runOrThrow('adb get-serialno');
+  }
+
+  async getState(): Promise<string> {
+    return CommandRunner.runOrThrow('adb get-state');
+  }
+
+  async reboot(mode?: string): Promise<void> {
+    const target = mode ? ` ${mode}` : '';
+    await CommandRunner.runOrThrow(`adb reboot${target}`);
+  }
+
+  async tcpip(port: number): Promise<void> {
+    await CommandRunner.runOrThrow(`adb tcpip ${port}`);
+  }
+
+  async root(): Promise<void> {
+    await CommandRunner.runOrThrow('adb root');
+  }
+
+  async unroot(): Promise<void> {
+    await CommandRunner.runOrThrow('adb unroot');
+  }
+
+  async startServer(): Promise<void> {
+    await CommandRunner.runOrThrow('adb start-server');
+  }
+
+  async killServer(): Promise<void> {
+    await CommandRunner.runOrThrow('adb kill-server');
+  }
 }

@@ -279,9 +279,373 @@ export function registerIosTools(server: McpServer): void {
     async ({ deviceId, localPort, remotePort }) => {
       try {
         const strategy = factory.create('ios');
-        if (!strategy.forward) throw new Error('forward not supported');
-        await strategy.forward(deviceId, localPort, remotePort);
+        if (!strategy.forwardPorts) throw new Error('forwardPorts not supported');
+        await strategy.forwardPorts(deviceId, localPort, remotePort);
         return { content: [{ type: 'text', text: `Forwarded localhost:${localPort} to device:${remotePort}` }] };
+      } catch (error) {
+        return { content: [{ type: 'text', text: `Error: ${error instanceof Error ? error.message : String(error)}` }], isError: true };
+      }
+    }
+  );
+
+  // ios-info - Extended device info
+  server.registerTool(
+    'ios-info',
+    {
+      title: 'Get iOS Extended Info',
+      description: 'Get extended device information (display or lockdown)',
+      inputSchema: z.object({ deviceId: z.string(), type: z.enum(['display', 'lockdown']).optional() })
+    },
+    async ({ deviceId, type }) => {
+      try {
+        const strategy = factory.create('ios');
+        if (!strategy.getInfo) throw new Error('getInfo not supported');
+        const info = await strategy.getInfo(type);
+        return { content: [{ type: 'text', text: JSON.stringify(info, null, 2) }], structuredContent: info };
+      } catch (error) {
+        return { content: [{ type: 'text', text: `Error: ${error instanceof Error ? error.message : String(error)}` }], isError: true };
+      }
+    }
+  );
+
+  // ios-battery - Battery information
+  server.registerTool(
+    'ios-battery',
+    {
+      title: 'Get iOS Battery Info',
+      description: 'Get battery information from iOS device',
+      inputSchema: z.object({ deviceId: z.string() })
+    },
+    async ({ deviceId }) => {
+      try {
+        const strategy = factory.create('ios');
+        if (!strategy.batteryCheck) throw new Error('batteryCheck not supported');
+        const info = await strategy.batteryCheck(deviceId);
+        return { content: [{ type: 'text', text: JSON.stringify(info, null, 2) }], structuredContent: info };
+      } catch (error) {
+        return { content: [{ type: 'text', text: `Error: ${error instanceof Error ? error.message : String(error)}` }], isError: true };
+      }
+    }
+  );
+
+  // ios-reboot - Reboot device
+  server.registerTool(
+    'ios-reboot',
+    {
+      title: 'Reboot iOS Device',
+      description: 'Reboot the iOS device',
+      inputSchema: z.object({ deviceId: z.string() })
+    },
+    async ({ deviceId }) => {
+      try {
+        const strategy = factory.create('ios');
+        if (!strategy.reboot) throw new Error('reboot not supported');
+        await strategy.reboot(deviceId);
+        return { content: [{ type: 'text', text: `Rebooted device ${deviceId}` }] };
+      } catch (error) {
+        return { content: [{ type: 'text', text: `Error: ${error instanceof Error ? error.message : String(error)}` }], isError: true };
+      }
+    }
+  );
+
+  // ios-sysmontap - System stats
+  server.registerTool(
+    'ios-sysmontap',
+    {
+      title: 'Get iOS System Stats',
+      description: 'Get system statistics (CPU, memory) from iOS device',
+      inputSchema: z.object({ deviceId: z.string() })
+    },
+    async ({ deviceId }) => {
+      try {
+        const strategy = factory.create('ios');
+        if (!strategy.sysmontap) throw new Error('sysmontap not supported');
+        const stats = await strategy.sysmontap(deviceId);
+        return { content: [{ type: 'text', text: JSON.stringify(stats, null, 2) }], structuredContent: stats };
+      } catch (error) {
+        return { content: [{ type: 'text', text: `Error: ${error instanceof Error ? error.message : String(error)}` }], isError: true };
+      }
+    }
+  );
+
+  // ios-devicename - Get device name
+  server.registerTool(
+    'ios-devicename',
+    {
+      title: 'Get iOS Device Name',
+      description: 'Get the name of the iOS device',
+      inputSchema: z.object({ deviceId: z.string() })
+    },
+    async ({ deviceId }) => {
+      try {
+        const strategy = factory.create('ios');
+        if (!strategy.getDeviceName) throw new Error('getDeviceName not supported');
+        const name = await strategy.getDeviceName(deviceId);
+        return { content: [{ type: 'text', text: name }] };
+      } catch (error) {
+        return { content: [{ type: 'text', text: `Error: ${error instanceof Error ? error.message : String(error)}` }], isError: true };
+      }
+    }
+  );
+
+  // ios-lang - Get/set language
+  server.registerTool(
+    'ios-lang',
+    {
+      title: 'Get/Set iOS Language',
+      description: 'Get or set language/locale on iOS device',
+      inputSchema: z.object({ deviceId: z.string(), locale: z.string().optional(), lang: z.string().optional() })
+    },
+    async ({ deviceId, locale, lang }) => {
+      try {
+        const strategy = factory.create('ios');
+        if (!strategy.getLanguage || !strategy.setLanguage) throw new Error('lang not supported');
+        if (locale || lang) {
+          await strategy.setLanguage(deviceId, locale, lang);
+          return { content: [{ type: 'text', text: `Language set for device ${deviceId}` }] };
+        }
+        const current = await strategy.getLanguage(deviceId);
+        return { content: [{ type: 'text', text: current }] };
+      } catch (error) {
+        return { content: [{ type: 'text', text: `Error: ${error instanceof Error ? error.message : String(error)}` }], isError: true };
+      }
+    }
+  );
+
+  // ios-setlocation - Set GPS location
+  server.registerTool(
+    'ios-setlocation',
+    {
+      title: 'Set iOS Location',
+      description: 'Set GPS location on iOS device',
+      inputSchema: z.object({ deviceId: z.string(), lat: z.number(), lon: z.number() })
+    },
+    async ({ deviceId, lat, lon }) => {
+      try {
+        const strategy = factory.create('ios');
+        if (!strategy.setLocation) throw new Error('setLocation not supported');
+        await strategy.setLocation(deviceId, lat, lon);
+        return { content: [{ type: 'text', text: `Location set to ${lat}, ${lon}` }] };
+      } catch (error) {
+        return { content: [{ type: 'text', text: `Error: ${error instanceof Error ? error.message : String(error)}` }], isError: true };
+      }
+    }
+  );
+
+  // ios-resetlocation - Reset location
+  server.registerTool(
+    'ios-resetlocation',
+    {
+      title: 'Reset iOS Location',
+      description: 'Reset GPS location to actual position on iOS device',
+      inputSchema: z.object({ deviceId: z.string() })
+    },
+    async ({ deviceId }) => {
+      try {
+        const strategy = factory.create('ios');
+        if (!strategy.resetLocation) throw new Error('resetLocation not supported');
+        await strategy.resetLocation(deviceId);
+        return { content: [{ type: 'text', text: `Location reset for device ${deviceId}` }] };
+      } catch (error) {
+        return { content: [{ type: 'text', text: `Error: ${error instanceof Error ? error.message : String(error)}` }], isError: true };
+      }
+    }
+  );
+
+  // ios-ax - Accessibility inspector
+  server.registerTool(
+    'ios-ax',
+    {
+      title: 'iOS Accessibility Inspector',
+      description: 'Run accessibility inspector on iOS device',
+      inputSchema: z.object({ deviceId: z.string(), fontSize: z.number().optional() })
+    },
+    async ({ deviceId, fontSize }) => {
+      try {
+        const strategy = factory.create('ios');
+        if (!strategy.accessibility) throw new Error('accessibility not supported');
+        const result = await strategy.accessibility(deviceId, fontSize);
+        return { content: [{ type: 'text', text: result }] };
+      } catch (error) {
+        return { content: [{ type: 'text', text: `Error: ${error instanceof Error ? error.message : String(error)}` }], isError: true };
+      }
+    }
+  );
+
+  // ios-diagnostics - List diagnostic info
+  server.registerTool(
+    'ios-diagnostics',
+    {
+      title: 'Get iOS Diagnostics',
+      description: 'List diagnostic information from iOS device',
+      inputSchema: z.object({ deviceId: z.string() })
+    },
+    async ({ deviceId }) => {
+      try {
+        const strategy = factory.create('ios');
+        if (!strategy.diagnostics) throw new Error('diagnostics not supported');
+        const info = await strategy.diagnostics(deviceId);
+        return { content: [{ type: 'text', text: info }] };
+      } catch (error) {
+        return { content: [{ type: 'text', text: `Error: ${error instanceof Error ? error.message : String(error)}` }], isError: true };
+      }
+    }
+  );
+
+  // ios-diskspace - Disk space info
+  server.registerTool(
+    'ios-diskspace',
+    {
+      title: 'Get iOS Disk Space',
+      description: 'Get disk space information from iOS device',
+      inputSchema: z.object({ deviceId: z.string() })
+    },
+    async ({ deviceId }) => {
+      try {
+        const strategy = factory.create('ios');
+        if (!strategy.diskSpace) throw new Error('diskSpace not supported');
+        const info = await strategy.diskSpace(deviceId);
+        return { content: [{ type: 'text', text: JSON.stringify(info, null, 2) }], structuredContent: info };
+      } catch (error) {
+        return { content: [{ type: 'text', text: `Error: ${error instanceof Error ? error.message : String(error)}` }], isError: true };
+      }
+    }
+  );
+
+  // ios-mobilegestalt - Query mobilegestalt keys
+  server.registerTool(
+    'ios-mobilegestalt',
+    {
+      title: 'Query iOS Mobilegestalt',
+      description: 'Query mobilegestalt keys on iOS device',
+      inputSchema: z.object({ deviceId: z.string(), keys: z.array(z.string()) })
+    },
+    async ({ deviceId, keys }) => {
+      try {
+        const strategy = factory.create('ios');
+        if (!strategy.mobilegestalt) throw new Error('mobilegestalt not supported');
+        const result = await strategy.mobilegestalt(deviceId, keys);
+        return { content: [{ type: 'text', text: JSON.stringify(result, null, 2) }], structuredContent: result };
+      } catch (error) {
+        return { content: [{ type: 'text', text: `Error: ${error instanceof Error ? error.message : String(error)}` }], isError: true };
+      }
+    }
+  );
+
+  // ios-lockdown - Query lockdown values
+  server.registerTool(
+    'ios-lockdown',
+    {
+      title: 'Query iOS Lockdown',
+      description: 'Query lockdown values from iOS device',
+      inputSchema: z.object({ deviceId: z.string(), key: z.string().optional(), domain: z.string().optional() })
+    },
+    async ({ deviceId, key, domain }) => {
+      try {
+        const strategy = factory.create('ios');
+        if (!strategy.lockdown) throw new Error('lockdown not supported');
+        const result = await strategy.lockdown(deviceId, key, domain);
+        return { content: [{ type: 'text', text: result }] };
+      } catch (error) {
+        return { content: [{ type: 'text', text: `Error: ${error instanceof Error ? error.message : String(error)}` }], isError: true };
+      }
+    }
+  );
+
+  // ios-pcap - Start packet capture
+  server.registerTool(
+    'ios-pcap',
+    {
+      title: 'Start iOS Packet Capture',
+      description: 'Start packet capture on iOS device',
+      inputSchema: z.object({ deviceId: z.string(), pid: z.number().optional(), process: z.string().optional() })
+    },
+    async ({ deviceId, pid, process }) => {
+      try {
+        const strategy = factory.create('ios');
+        if (!strategy.pcap) throw new Error('pcap not supported');
+        const result = await strategy.pcap(deviceId, pid, process);
+        return { content: [{ type: 'text', text: result }] };
+      } catch (error) {
+        return { content: [{ type: 'text', text: `Error: ${error instanceof Error ? error.message : String(error)}` }], isError: true };
+      }
+    }
+  );
+
+  // ios-date - Get device date
+  server.registerTool(
+    'ios-date',
+    {
+      title: 'Get iOS Date',
+      description: 'Get current date from iOS device',
+      inputSchema: z.object({ deviceId: z.string() })
+    },
+    async ({ deviceId }) => {
+      try {
+        const strategy = factory.create('ios');
+        if (!strategy.getDate) throw new Error('getDate not supported');
+        const date = await strategy.getDate(deviceId);
+        return { content: [{ type: 'text', text: date }] };
+      } catch (error) {
+        return { content: [{ type: 'text', text: `Error: ${error instanceof Error ? error.message : String(error)}` }], isError: true };
+      }
+    }
+  );
+
+  // ios-readpair - Dump pair record info
+  server.registerTool(
+    'ios-readpair',
+    {
+      title: 'Read iOS Pair Record',
+      description: 'Dump pair record information',
+      inputSchema: z.object({})
+    },
+    async () => {
+      try {
+        const strategy = factory.create('ios');
+        if (!strategy.readPair) throw new Error('readPair not supported');
+        const result = await strategy.readPair();
+        return { content: [{ type: 'text', text: result }] };
+      } catch (error) {
+        return { content: [{ type: 'text', text: `Error: ${error instanceof Error ? error.message : String(error)}` }], isError: true };
+      }
+    }
+  );
+
+  // ios-wda - WebDriverAgent runner
+  server.registerTool(
+    'ios-wda',
+    {
+      title: 'Run iOS WebDriverAgent',
+      description: 'Run WebDriverAgent on iOS device',
+      inputSchema: z.object({ deviceId: z.string(), bundleId: z.string().optional(), testRunnerBundleId: z.string().optional() })
+    },
+    async ({ deviceId, bundleId, testRunnerBundleId }) => {
+      try {
+        const strategy = factory.create('ios');
+        if (!strategy.runWda) throw new Error('runWda not supported');
+        const result = await strategy.runWda(deviceId, bundleId, testRunnerBundleId);
+        return { content: [{ type: 'text', text: result }] };
+      } catch (error) {
+        return { content: [{ type: 'text', text: `Error: ${error instanceof Error ? error.message : String(error)}` }], isError: true };
+      }
+    }
+  );
+
+  // ios-dproxy - Reverse engineering proxy
+  server.registerTool(
+    'ios-dproxy',
+    {
+      title: 'Run iOS DProxy',
+      description: 'Run reverse engineering proxy on iOS device',
+      inputSchema: z.object({ deviceId: z.string(), mode: z.string().optional(), iface: z.string().optional() })
+    },
+    async ({ deviceId, mode, iface }) => {
+      try {
+        const strategy = factory.create('ios');
+        if (!strategy.dproxy) throw new Error('dproxy not supported');
+        const result = await strategy.dproxy(deviceId, mode, iface);
+        return { content: [{ type: 'text', text: result }] };
       } catch (error) {
         return { content: [{ type: 'text', text: `Error: ${error instanceof Error ? error.message : String(error)}` }], isError: true };
       }

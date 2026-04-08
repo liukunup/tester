@@ -56,6 +56,26 @@ export interface DeviceStrategy {
   getPropValue?(deviceId: string, property: string): Promise<string>;
   setProp?(deviceId: string, property: string, value: string): Promise<void>;
 
+  connectDevice?(host: string, port?: number): Promise<void>;
+  disconnectHost?(host?: string): Promise<void>;
+  forwardAdd?(local: string, remote: string, noRebind?: boolean): Promise<void>;
+  forwardList?(): Promise<string[]>;
+  forwardRemove?(local: string): Promise<void>;
+  reverseAdd?(remote: string, local: string, noRebind?: boolean): Promise<void>;
+  reverseList?(): Promise<string[]>;
+  reverseRemove?(remote: string): Promise<void>;
+  pairHost?(host: string, port?: number, pairingCode?: string): Promise<void>;
+  getSerialno?(): Promise<string>;
+  getState?(): Promise<string>;
+  reboot?(mode?: string): Promise<void>;
+  tcpip?(port: number): Promise<void>;
+  root?(): Promise<void>;
+  unroot?(): Promise<void>;
+  startServer?(): Promise<void>;
+  killServer?(): Promise<void>;
+
+  forwardPorts?(deviceId: string, localPort: number, remotePort: number): Promise<void>;
+
   pair?(deviceId: string): Promise<void>;
   unpair?(deviceId: string): Promise<void>;
   connectDevice?(deviceId: string): Promise<void>;
@@ -63,7 +83,26 @@ export interface DeviceStrategy {
   launchApp?(deviceId: string, bundleId: string): Promise<void>;
   killApp?(deviceId: string, bundleId: string): Promise<void>;
   syslog?(deviceId: string, count?: number): Promise<string>;
-  forward?(deviceId: string, localPort: number, remotePort: number): Promise<void>;
+
+  getInfo?(type?: 'display' | 'lockdown'): Promise<Record<string, string>>;
+  batteryCheck?(deviceId: string): Promise<Record<string, string>>;
+  reboot?(deviceId: string): Promise<void>;
+  sysmontap?(deviceId: string): Promise<Record<string, string>>;
+  getDeviceName?(deviceId: string): Promise<string>;
+  getLanguage?(deviceId: string): Promise<string>;
+  setLanguage?(deviceId: string, locale?: string, lang?: string): Promise<void>;
+  setLocation?(deviceId: string, lat: number, lon: number): Promise<void>;
+  resetLocation?(deviceId: string): Promise<void>;
+  accessibility?(deviceId: string, fontSize?: number): Promise<string>;
+  diagnostics?(deviceId: string): Promise<string>;
+  diskSpace?(deviceId: string): Promise<Record<string, string>>;
+  mobilegestalt?(deviceId: string, keys: string[]): Promise<Record<string, string>>;
+  lockdown?(deviceId: string, key?: string, domain?: string): Promise<string>;
+  pcap?(deviceId: string, pid?: number, process?: string): Promise<string>;
+  getDate?(deviceId: string): Promise<string>;
+  readPair?(): Promise<string>;
+  runWda?(deviceId: string, bundleId?: string, testRunnerBundleId?: string): Promise<string>;
+  dproxy?(deviceId: string, mode?: string, iface?: string): Promise<string>;
 
   openPort?(path: string, baudRate?: number): Promise<void>;
   closePort?(path: string): Promise<void>;

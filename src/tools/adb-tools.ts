@@ -413,4 +413,327 @@ export function registerAdbTools(server: McpServer): void {
       }
     }
   );
+
+  server.registerTool(
+    'adb-connect',
+    {
+      title: 'Connect to Device',
+      description: 'Connect to Android device via TCP/IP',
+      inputSchema: z.object({ host: z.string(), port: z.number().default(5555) })
+    },
+    async ({ host, port }) => {
+      try {
+        const strategy = factory.create('adb');
+        if (!strategy.connectDevice) throw new Error('connectDevice not supported');
+        await strategy.connectDevice(host, port);
+        return { content: [{ type: 'text', text: `Connected to ${host}:${port}` }] };
+      } catch (error) {
+        return { content: [{ type: 'text', text: `Error: ${error instanceof Error ? error.message : String(error)}` }], isError: true };
+      }
+    }
+  );
+
+  server.registerTool(
+    'adb-disconnect',
+    {
+      title: 'Disconnect from Device',
+      description: 'Disconnect from Android device',
+      inputSchema: z.object({ host: z.string().optional(), port: z.number().optional() })
+    },
+    async ({ host, port }) => {
+      try {
+        const strategy = factory.create('adb');
+        if (!strategy.disconnectHost) throw new Error('disconnectHost not supported');
+        await strategy.disconnectHost(host);
+        return { content: [{ type: 'text', text: host ? `Disconnected from ${host}` : 'Disconnected all devices' }] };
+      } catch (error) {
+        return { content: [{ type: 'text', text: `Error: ${error instanceof Error ? error.message : String(error)}` }], isError: true };
+      }
+    }
+  );
+
+  server.registerTool(
+    'adb-forward',
+    {
+      title: 'Forward Socket Connection',
+      description: 'Forward socket connections from local to remote',
+      inputSchema: z.object({ local: z.string(), remote: z.string(), noRebind: z.boolean().default(false) })
+    },
+    async ({ local, remote, noRebind }) => {
+      try {
+        const strategy = factory.create('adb');
+        if (!strategy.forwardAdd) throw new Error('forwardAdd not supported');
+        await strategy.forwardAdd(local, remote, noRebind);
+        return { content: [{ type: 'text', text: `Forwarded ${local} -> ${remote}` }] };
+      } catch (error) {
+        return { content: [{ type: 'text', text: `Error: ${error instanceof Error ? error.message : String(error)}` }], isError: true };
+      }
+    }
+  );
+
+  server.registerTool(
+    'adb-forward-list',
+    {
+      title: 'List Forward Connections',
+      description: 'List all socket forward connections',
+      inputSchema: z.object({})
+    },
+    async () => {
+      try {
+        const strategy = factory.create('adb');
+        if (!strategy.forwardList) throw new Error('forwardList not supported');
+        const list = await strategy.forwardList();
+        return { content: [{ type: 'text', text: list.join('\n') || 'No forward connections' }], structuredContent: { forwards: list } };
+      } catch (error) {
+        return { content: [{ type: 'text', text: `Error: ${error instanceof Error ? error.message : String(error)}` }], isError: true };
+      }
+    }
+  );
+
+  server.registerTool(
+    'adb-forward-remove',
+    {
+      title: 'Remove Forward Connection',
+      description: 'Remove a socket forward connection',
+      inputSchema: z.object({ local: z.string() })
+    },
+    async ({ local }) => {
+      try {
+        const strategy = factory.create('adb');
+        if (!strategy.forwardRemove) throw new Error('forwardRemove not supported');
+        await strategy.forwardRemove(local);
+        return { content: [{ type: 'text', text: `Removed forward ${local}` }] };
+      } catch (error) {
+        return { content: [{ type: 'text', text: `Error: ${error instanceof Error ? error.message : String(error)}` }], isError: true };
+      }
+    }
+  );
+
+  server.registerTool(
+    'adb-reverse',
+    {
+      title: 'Reverse Socket Connection',
+      description: 'Reverse socket connections from remote to local',
+      inputSchema: z.object({ remote: z.string(), local: z.string(), noRebind: z.boolean().default(false) })
+    },
+    async ({ remote, local, noRebind }) => {
+      try {
+        const strategy = factory.create('adb');
+        if (!strategy.reverseAdd) throw new Error('reverseAdd not supported');
+        await strategy.reverseAdd(remote, local, noRebind);
+        return { content: [{ type: 'text', text: `Reversed ${remote} -> ${local}` }] };
+      } catch (error) {
+        return { content: [{ type: 'text', text: `Error: ${error instanceof Error ? error.message : String(error)}` }], isError: true };
+      }
+    }
+  );
+
+  server.registerTool(
+    'adb-reverse-list',
+    {
+      title: 'List Reverse Connections',
+      description: 'List all socket reverse connections',
+      inputSchema: z.object({})
+    },
+    async () => {
+      try {
+        const strategy = factory.create('adb');
+        if (!strategy.reverseList) throw new Error('reverseList not supported');
+        const list = await strategy.reverseList();
+        return { content: [{ type: 'text', text: list.join('\n') || 'No reverse connections' }], structuredContent: { reverses: list } };
+      } catch (error) {
+        return { content: [{ type: 'text', text: `Error: ${error instanceof Error ? error.message : String(error)}` }], isError: true };
+      }
+    }
+  );
+
+  server.registerTool(
+    'adb-reverse-remove',
+    {
+      title: 'Remove Reverse Connection',
+      description: 'Remove a socket reverse connection',
+      inputSchema: z.object({ remote: z.string() })
+    },
+    async ({ remote }) => {
+      try {
+        const strategy = factory.create('adb');
+        if (!strategy.reverseRemove) throw new Error('reverseRemove not supported');
+        await strategy.reverseRemove(remote);
+        return { content: [{ type: 'text', text: `Removed reverse ${remote}` }] };
+      } catch (error) {
+        return { content: [{ type: 'text', text: `Error: ${error instanceof Error ? error.message : String(error)}` }], isError: true };
+      }
+    }
+  );
+
+  server.registerTool(
+    'adb-pair',
+    {
+      title: 'Pair with Device',
+      description: 'Pair with Android device over TCP/IP',
+      inputSchema: z.object({ host: z.string(), port: z.number().default(5555), pairingCode: z.string().optional() })
+    },
+    async ({ host, port, pairingCode }) => {
+      try {
+        const strategy = factory.create('adb');
+        if (!strategy.pairHost) throw new Error('pairHost not supported');
+        await strategy.pairHost(host, port, pairingCode);
+        return { content: [{ type: 'text', text: `Paired with ${host}:${port}` }] };
+      } catch (error) {
+        return { content: [{ type: 'text', text: `Error: ${error instanceof Error ? error.message : String(error)}` }], isError: true };
+      }
+    }
+  );
+
+  server.registerTool(
+    'adb-get-serialno',
+    {
+      title: 'Get Serial Number',
+      description: 'Get ADB serial number',
+      inputSchema: z.object({})
+    },
+    async () => {
+      try {
+        const strategy = factory.create('adb');
+        if (!strategy.getSerialno) throw new Error('getSerialno not supported');
+        const serial = await strategy.getSerialno();
+        return { content: [{ type: 'text', text: serial }], structuredContent: { serialno: serial } };
+      } catch (error) {
+        return { content: [{ type: 'text', text: `Error: ${error instanceof Error ? error.message : String(error)}` }], isError: true };
+      }
+    }
+  );
+
+  server.registerTool(
+    'adb-get-state',
+    {
+      title: 'Get Device State',
+      description: 'Get ADB device state',
+      inputSchema: z.object({})
+    },
+    async () => {
+      try {
+        const strategy = factory.create('adb');
+        if (!strategy.getState) throw new Error('getState not supported');
+        const state = await strategy.getState();
+        return { content: [{ type: 'text', text: state }], structuredContent: { state } };
+      } catch (error) {
+        return { content: [{ type: 'text', text: `Error: ${error instanceof Error ? error.message : String(error)}` }], isError: true };
+      }
+    }
+  );
+
+  server.registerTool(
+    'adb-reboot',
+    {
+      title: 'Reboot Device',
+      description: 'Reboot Android device',
+      inputSchema: z.object({ mode: z.string().optional() })
+    },
+    async ({ mode }) => {
+      try {
+        const strategy = factory.create('adb');
+        if (!strategy.reboot) throw new Error('reboot not supported');
+        await strategy.reboot(mode);
+        return { content: [{ type: 'text', text: mode ? `Rebooting to ${mode}` : 'Rebooting device' }] };
+      } catch (error) {
+        return { content: [{ type: 'text', text: `Error: ${error instanceof Error ? error.message : String(error)}` }], isError: true };
+      }
+    }
+  );
+
+  server.registerTool(
+    'adb-tcpip',
+    {
+      title: 'Restart ADB in TCP/IP Mode',
+      description: 'Restart adbd in TCP/IP mode on specified port',
+      inputSchema: z.object({ port: z.number() })
+    },
+    async ({ port }) => {
+      try {
+        const strategy = factory.create('adb');
+        if (!strategy.tcpip) throw new Error('tcpip not supported');
+        await strategy.tcpip(port);
+        return { content: [{ type: 'text', text: `ADB restarted in TCP/IP mode on port ${port}` }] };
+      } catch (error) {
+        return { content: [{ type: 'text', text: `Error: ${error instanceof Error ? error.message : String(error)}` }], isError: true };
+      }
+    }
+  );
+
+  server.registerTool(
+    'adb-root',
+    {
+      title: 'Restart ADB with Root',
+      description: 'Restart adbd with root permissions',
+      inputSchema: z.object({})
+    },
+    async () => {
+      try {
+        const strategy = factory.create('adb');
+        if (!strategy.root) throw new Error('root not supported');
+        await strategy.root();
+        return { content: [{ type: 'text', text: 'ADB restarted with root permissions' }] };
+      } catch (error) {
+        return { content: [{ type: 'text', text: `Error: ${error instanceof Error ? error.message : String(error)}` }], isError: true };
+      }
+    }
+  );
+
+  server.registerTool(
+    'adb-unroot',
+    {
+      title: 'Restart ADB without Root',
+      description: 'Restart adbd without root permissions',
+      inputSchema: z.object({})
+    },
+    async () => {
+      try {
+        const strategy = factory.create('adb');
+        if (!strategy.unroot) throw new Error('unroot not supported');
+        await strategy.unroot();
+        return { content: [{ type: 'text', text: 'ADB restarted without root permissions' }] };
+      } catch (error) {
+        return { content: [{ type: 'text', text: `Error: ${error instanceof Error ? error.message : String(error)}` }], isError: true };
+      }
+    }
+  );
+
+  server.registerTool(
+    'adb-start-server',
+    {
+      title: 'Start ADB Server',
+      description: 'Start the ADB server',
+      inputSchema: z.object({})
+    },
+    async () => {
+      try {
+        const strategy = factory.create('adb');
+        if (!strategy.startServer) throw new Error('startServer not supported');
+        await strategy.startServer();
+        return { content: [{ type: 'text', text: 'ADB server started' }] };
+      } catch (error) {
+        return { content: [{ type: 'text', text: `Error: ${error instanceof Error ? error.message : String(error)}` }], isError: true };
+      }
+    }
+  );
+
+  server.registerTool(
+    'adb-kill-server',
+    {
+      title: 'Kill ADB Server',
+      description: 'Kill the ADB server',
+      inputSchema: z.object({})
+    },
+    async () => {
+      try {
+        const strategy = factory.create('adb');
+        if (!strategy.killServer) throw new Error('killServer not supported');
+        await strategy.killServer();
+        return { content: [{ type: 'text', text: 'ADB server killed' }] };
+      } catch (error) {
+        return { content: [{ type: 'text', text: `Error: ${error instanceof Error ? error.message : String(error)}` }], isError: true };
+      }
+    }
+  );
 }
