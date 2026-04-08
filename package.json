@@ -1,5 +1,5 @@
 {
-  "name": "@your-scope/device-mcp",
+  "name": "@liukunup/device-mcp",
   "version": "1.0.0",
   "description": "MCP server for Android, iOS, and Serial device management",
   "main": "dist/index.js",
@@ -9,7 +9,9 @@
   "scripts": {
     "build": "tsc",
     "watch": "tsc --watch",
-    "test": "echo \"No tests specified\"",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "coverage": "vitest run --coverage",
     "lint": "eslint src --ext .ts",
     "prepublishOnly": "npm run build"
   },
@@ -23,7 +25,9 @@
     "@types/node": "^20.11.0",
     "eslint": "^8.57.0",
     "@typescript-eslint/eslint-plugin": "^7.0.0",
-    "@typescript-eslint/parser": "^7.0.0"
+    "@typescript-eslint/parser": "^7.0.0",
+    "vitest": "^2.0.0",
+    "@vitest/coverage-v8": "^2.0.0"
   },
   "engines": {
     "node": ">=18.0.0"

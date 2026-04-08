@@ -10,7 +10,7 @@ import { logger } from '../utils/logger.js';
 export async function createServer(): Promise<McpServer> {
   const server = new McpServer(
     {
-      name: '@your-scope/device-mcp',
+      name: '@liukunup/device-mcp',
       version: '1.0.0'
     },
     {

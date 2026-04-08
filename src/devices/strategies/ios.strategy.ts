@@ -28,7 +28,7 @@ export class IosStrategy implements DeviceStrategy {
 
     for (const line of lines) {
       const idMatch = line.match(/DeviceID:\s*(\S+)/);
-      const nameMatch = line.match(/DeviceName:\s*(.+)/);
+      const nameMatch = line.match(/DeviceName:\s*([^\s]+.*?)(?:\s+Status:|$)/);
       const statusMatch = line.match(/Status:\s*(\w+)/);
       
       if (idMatch && nameMatch) {

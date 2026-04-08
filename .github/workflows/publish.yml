@@ -18,7 +18,7 @@ jobs:
         with:
           node-version: '20'
           registry-url: 'https://registry.npmjs.org'
-          scope: '@your-scope'
+          scope: '@liukunup'
       
       - name: Install dependencies
         run: npm ci
@@ -50,7 +50,7 @@ jobs:
         with:
           node-version: '20'
           registry-url: 'https://npm.pkg.github.com'
-          scope: '@your-scope'
+          scope: '@liukunup'
       
       - name: Install dependencies
         run: npm ci
